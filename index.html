@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Avatar App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --accent: #3b82f6;
+            --accent-green: #22c55e;
+            --sidebar-width: 200px;
+            --robux-yellow: #f5c842;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 0;
+            flex-shrink: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 8px;
+        }
+
+        .sidebar-nav li { margin-bottom: 2px; }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+            cursor: pointer;
+        }
+
+        .sidebar-nav a:hover { background: #f3f4f6; }
+
+        .sidebar-nav a.active {
+            background: #eff6ff;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .sidebar-nav a svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+        /* ===== MAIN AREA ===== */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card-bg);
+            flex-shrink: 0;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 16px; }
+
+        .topbar-title { font-size: 20px; font-weight: 700; }
+
+        .topbar-tabs { display: flex; gap: 4px; }
+
+        .topbar-tabs button {
+            padding: 6px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .topbar-tabs button.active { background: var(--text); color: #fff; }
+        .topbar-tabs button:hover:not(.active) { background: #f3f4f6; }
+
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+        .search-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary);
+        }
+
+        .robux-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: #fffbeb; border: 1px solid #fde68a;
+            padding: 6px 14px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: #b45309; cursor: pointer;
+        }
+
+        .robux-badge .robux-icon {
+            width: 18px; height: 18px;
+            background: var(--robux-yellow); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #fff;
+        }
+
+        /* ===== CONTENT / PAGES ===== */
+        .content { flex: 1; overflow-y: auto; }
+        .page { display: none; height: 100%; }
+        .page.active { display: flex; flex-direction: column; }
+
+        /* ===== HOME PAGE ===== */
+        .home-content { padding: 24px; overflow-y: auto; flex: 1; }
+
+        .profile-section { text-align: center; margin-bottom: 28px; }
+
+        .profile-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: linear-gradient(135deg, #f87171, #fb923c);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 10px; font-size: 28px;
+        }
+
+        .profile-name { font-size: 18px; font-weight: 700; }
+
+        .connections-link {
+            display: inline-flex; align-items: center; gap: 4px;
+            color: var(--text-secondary); font-size: 14px;
+            margin-top: 4px; cursor: pointer;
+        }
+
+        .connections-row {
+            display: flex; align-items: center; gap: 16px;
+            justify-content: center; margin: 20px 0 28px; flex-wrap: wrap;
+        }
+
+        .connect-circle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+        .connect-circle .circle {
+            width: 56px; height: 56px; border-radius: 50%;
+            border: 2px dashed var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: var(--text-secondary);
+            cursor: pointer; transition: border-color 0.15s; position: relative;
+        }
+
+        .connect-circle .circle:hover { border-color: var(--accent); }
+        .connect-circle .circle.filled { border: 2px solid var(--accent-green); background: #f0fdf4; overflow: hidden; }
+
+        .connect-circle .circle .badge {
+            position: absolute; top: -4px; right: -4px;
+            background: #ef4444; color: #fff;
+            font-size: 10px; font-weight: 700;
+            width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .connect-circle .name {
+            font-size: 11px; color: var(--text-secondary);
+            max-width: 64px; text-align: center;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+
+        .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+        .game-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+        .game-card {
+            background: var(--card-bg); border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--border); cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .game-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+        .game-card-img {
+            width: 100%; height: 130px;
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+        }
+
+        .game-card-body { padding: 12px; }
+        .game-card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .game-card-meta { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+
+        /* ===== FEATURED PAGE ===== */
+        .featured-content { padding: 24px; overflow-y: auto; flex: 1; }
+        .featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+        .featured-card {
+            background: var(--card-bg); border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--border); cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .featured-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .featured-card-img { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .featured-card-body { padding: 14px; }
+        .featured-card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .featured-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+        .star-rating { display: flex; gap: 2px; margin-top: 6px; }
+        .star-rating span { color: #fbbf24; font-size: 14px; }
+
+        /* ===== MARKETPLACE PAGE ===== */
+        .marketplace-layout { display: flex; flex: 1; overflow: hidden; }
+
+        .marketplace-items { flex: 1; overflow-y: auto; padding: 20px; }
+
+        .category-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+
+        .category-tabs button {
+            padding: 6px 14px; border: 1px solid var(--border);
+            background: var(--card-bg); border-radius: 18px;
+            font-size: 12px; font-weight: 500; color: var(--text-secondary);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .category-tabs button.active { background: var(--text); color: #fff; border-color: var(--text); }
+        .category-tabs button:hover:not(.active) { border-color: #9ca3af; }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+        }
+
+        .item-card {
+            background: var(--card-bg); border-radius: 12px;
+            border: 1px solid var(--border); overflow: hidden;
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .item-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .item-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+
+        .item-img {
+            width: 100%; height: 140px;
+            background: #f9fafb;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+
+        .item-img img {
+            width: 100%; height: 100%; object-fit: contain;
+        }
+
+        .item-img .drop-zone {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 4px; color: #9ca3af; font-size: 11px;
+            transition: background 0.15s;
+        }
+
+        .item-img .drop-zone.has-image { display: none; }
+
+        .item-img .drop-zone svg { opacity: 0.4; }
+
+        .item-img.dragover { background: #eff6ff; }
+        .item-img.dragover .drop-zone { color: var(--accent); }
+        .item-img.dragover .drop-zone svg { opacity: 0.8; }
+
+        .item-img .ugc-badge {
+            position: absolute; top: 6px; left: 6px;
+            background: var(--accent-green); color: #fff;
+            font-size: 9px; font-weight: 700;
+            padding: 2px 6px; border-radius: 4px; z-index: 2;
+        }
+
+        .item-info { padding: 8px 10px; }
+        .item-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-creator { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .item-price {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 11px; font-weight: 600; color: #b45309;
+        }
+
+        .item-price .r-icon {
+            width: 14px; height: 14px;
+            background: var(--robux-yellow); border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 8px; font-weight: 800; color: #fff;
+        }
+
+        /* ===== AVATAR PREVIEW PANEL ===== */
+        .avatar-preview {
+            width: 380px;
+            background: linear-gradient(180deg, #e0e7ff 0%, #dbeafe 50%, #f0f9ff 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border-left: 1px solid var(--border);
+            position: relative; flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .avatar-preview .preview-placeholder {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 12px;
+            color: #94a3b8; text-align: center; padding: 20px;
+        }
+
+        .avatar-preview .preview-placeholder svg { opacity: 0.3; }
+        .avatar-preview .preview-placeholder p { font-size: 13px; line-height: 1.4; }
+
+        .avatar-preview .preview-image {
+            display: none;
+            width: 100%; height: 100%;
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .avatar-preview .preview-image.active { display: flex; }
+
+        .avatar-preview .preview-image img {
+            max-width: 280px; max-height: 340px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.15));
+            animation: fadeScaleIn 0.3s ease-out;
+        }
+
+        @keyframes fadeScaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .avatar-preview .preview-info {
+            margin-top: 16px; text-align: center;
+        }
+
+        .avatar-preview .preview-info .name {
+            font-size: 16px; font-weight: 700; color: var(--text);
+        }
+
+        .avatar-preview .preview-info .creator {
+            font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+        }
+
+        .avatar-preview .preview-info .price {
+            display: inline-flex; align-items: center; gap: 5px;
+            margin-top: 8px; font-size: 14px; font-weight: 700; color: #b45309;
+        }
+
+        .avatar-preview .preview-info .price .r-icon {
+            width: 18px; height: 18px;
+            background: var(--robux-yellow); border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #fff;
+        }
+
+        .avatar-preview .buy-btn {
+            margin-top: 14px; padding: 10px 32px;
+            border: none; border-radius: 10px;
+            background: var(--accent); color: #fff;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: opacity 0.15s;
+        }
+
+        .avatar-preview .buy-btn:hover { opacity: 0.9; }
+
+        .avatar-robux-count {
+            position: absolute; top: 12px; right: 12px;
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.9);
+            padding: 6px 14px; border-radius: 20px;
+            font-weight: 700; font-size: 14px; color: #b45309;
+        }
+
+        .avatar-robux-count .r-icon {
+            width: 20px; height: 20px;
+            background: var(--robux-yellow); border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #fff;
+        }
+
+        /* ===== CLICKER PAGE ===== */
+        .clicker-page {
+            display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100%; background: #fff; text-align: center; gap: 20px;
+        }
+        .clicker-page.active { display: flex; }
+        .clicker-title { font-size: 36px; font-weight: 900; color: var(--text); letter-spacing: -1px; }
+
+        .clicker-avatar {
+            width: 80px; height: 80px; border-radius: 16px;
+            background: #f3f4f6; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto; font-size: 40px;
+            border: 3px solid var(--border);
+            cursor: pointer; transition: transform 0.1s; user-select: none;
+        }
+        .clicker-avatar:active { transform: scale(0.92); }
+        .clicker-username { font-size: 16px; font-weight: 600; color: var(--accent); }
+        .clicker-count { font-size: 32px; font-weight: 800; color: #b45309; }
+
+        .clicker-withdraw-btn {
+            padding: 12px 40px; background: var(--accent-green);
+            color: #fff; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        .clicker-withdraw-btn:hover { opacity: 0.9; }
+        .clicker-withdraw-btn:active { transform: scale(0.97); }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+            z-index: 500; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--card-bg); border-radius: 16px;
+            padding: 28px; width: 380px; max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: modalSlideIn 0.2s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-close {
+            float: right; width: 28px; height: 28px;
+            border-radius: 50%; border: none; background: #f3f4f6;
+            cursor: pointer; font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+        .modal-subtitle { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+
+        .modal-item-preview {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px; background: #f9fafb; border-radius: 10px; margin-bottom: 16px;
+        }
+
+        .modal-item-preview .item-thumb {
+            width: 48px; height: 48px; background: #e5e7eb;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; overflow: hidden;
+        }
+
+        .modal-item-preview .item-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+        .modal-item-preview .item-details { flex: 1; }
+        .modal-item-preview .item-details .name { font-size: 13px; font-weight: 600; }
+
+        .modal-item-preview .item-details .price {
+            font-size: 12px; color: #b45309;
+            display: flex; align-items: center; gap: 4px; margin-top: 2px;
+        }
+
+        .modal-robux-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border: 1px solid var(--border);
+            border-radius: 10px; margin-bottom: 14px;
+        }
+
+        .modal-robux-row .robux-amount {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 16px; font-weight: 600;
+        }
+
+        .modal-robux-row .robux-price { font-size: 14px; color: var(--text-secondary); }
+
+        .modal-buy-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: var(--accent); color: #fff;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        .modal-buy-btn:hover { opacity: 0.9; }
+
+        .modal-detail-link {
+            display: block; text-align: center; margin-top: 10px;
+            font-size: 12px; color: var(--text-secondary);
+            text-decoration: underline; cursor: pointer;
+        }
+
+        /* ===== SEARCH OVERLAY ===== */
+        .search-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+            z-index: 400; align-items: flex-start; justify-content: center;
+            padding-top: 80px;
+        }
+        .search-overlay.active { display: flex; }
+
+        .search-box {
+            background: var(--card-bg); border-radius: 14px;
+            width: 500px; max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15); overflow: hidden;
+        }
+
+        .search-box input {
+            width: 100%; padding: 16px 20px; border: none;
+            background: transparent; font-size: 16px; outline: none; color: var(--text);
+        }
+        .search-box input::placeholder { color: #9ca3af; }
+
+        .search-results { border-top: 1px solid var(--border); max-height: 300px; overflow-y: auto; }
+
+        .search-result-item {
+            padding: 10px 20px; cursor: pointer; font-size: 13px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .search-result-item:hover { background: #f3f4f6; }
+
+        /* ===== DROP INDICATOR TOAST ===== */
+        .drop-toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: var(--text); color: #fff; padding: 10px 20px;
+            border-radius: 10px; font-size: 13px; font-weight: 500;
+            z-index: 600; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .drop-toast.show { opacity: 1; }
+
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .avatar-preview { width: 280px; }
+            .items-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar { width: 64px; }
+            .sidebar-nav a span { display: none; }
+            .sidebar-nav a { justify-content: center; padding: 12px; }
+            .avatar-preview { display: none; }
+            .game-cards { grid-template-columns: 1fr; }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+        /* ===== ANIMATIONS ===== */
+        .click-burst {
+            position: fixed; pointer-events: none;
+            font-size: 20px; font-weight: 800; color: var(--robux-yellow);
+            animation: burst 0.6s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1.3); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <ul class="sidebar-nav">
+            <li><a class="active" onclick="showPage('home')" data-page="home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home</span>
+            </a></li>
+            <li><a onclick="showPage('featured')" data-page="featured">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Featured</span>
+            </a></li>
+            <li><a onclick="showPage('marketplace')" data-page="marketplace">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>Marketplace</span>
+            </a></li>
+            <li><a onclick="showPage('team')" data-page="team">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Team</span>
+            </a></li>
+            <li><a onclick="showPage('clicker')" data-page="clicker">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><circle cx="16" cy="16" r="6"/><path d="M15 14h1v4"/></svg>
+                <span>Earn</span>
+            </a></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <!-- ===== HOME PAGE ===== -->
+        <div class="page active" id="page-home">
+            <div class="topbar">
+                <div class="topbar-title">Home</div>
+                <div class="topbar-right">
+                    <button class="search-btn" onclick="toggleSearch()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <div class="robux-badge" onclick="showPage('clicker')">
+                        <span class="robux-icon">R</span>
+                        <span id="robuxDisplay">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="home-content">
+                <div class="profile-section">
+                    <div class="profile-avatar">&#x1F380;</div>
+                    <div class="profile-name">RobloxQueen922</div>
+                    <div class="connections-link">Connections (158) &#x203A;</div>
+                </div>
+                <div class="connections-row">
+                    <div class="connect-circle">
+                        <div class="circle"><span>+</span><span class="badge">28</span></div>
+                        <span class="name">Connect</span>
+                    </div>
+                    <div class="connect-circle"><div class="circle filled">&#x1F637;</div><span class="name">elabrahaham</span></div>
+                    <div class="connect-circle"><div class="circle filled">&#x1F9D1;</div><span class="name">BlockSpin</span></div>
+                    <div class="connect-circle"><div class="circle filled">&#x1F3AE;</div><span class="name">xPlayer99</span></div>
+                    <div class="connect-circle"><div class="circle filled">&#x1F916;</div><span class="name">RoboKid</span></div>
+                </div>
+                <div class="section-title">Recommended for you</div>
+                <div class="game-cards">
+                    <div class="game-card" onclick="showPage('clicker')">
+                        <div class="game-card-img" style="background:linear-gradient(135deg,#86efac,#22c55e);">&#x1F3DD;&#xFE0F;</div>
+                        <div class="game-card-body"><div class="game-card-title">Natural Disaster Survival</div><div class="game-card-meta">&#x2B50; Highly Rated</div></div>
+                    </div>
+                    <div class="game-card" onclick="showPage('clicker')">
+                        <div class="game-card-img" style="background:linear-gradient(135deg,#fde68a,#f59e0b);">&#x1F3AE;</div>
+                        <div class="game-card-body"><div class="game-card-title">Robux Clicker</div><div class="game-card-meta">&#x2B50; Popular</div></div>
+                    </div>
+                    <div class="game-card">
+                        <div class="game-card-img" style="background:linear-gradient(135deg,#c4b5fd,#8b5cf6);">&#x2694;&#xFE0F;</div>
+                        <div class="game-card-body"><div class="game-card-title">Tower Defense Simulator</div><div class="game-card-meta">&#x2B50; Trending</div></div>
+                    </div>
+                    <div class="game-card">
+                        <div class="game-card-img" style="background:linear-gradient(135deg,#fbcfe8,#ec4899);">&#x1F43E;</div>
+                        <div class="game-card-body"><div class="game-card-title">Adopt Me!</div><div class="game-card-meta">&#x2B50; #1 in Games</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FEATURED PAGE ===== -->
+        <div class="page" id="page-featured">
+            <div class="topbar">
+                <div class="topbar-title">Featured</div>
+                <div class="topbar-right">
+                    <button class="search-btn" onclick="toggleSearch()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="featured-content">
+                <div class="section-title">Featured Experiences</div>
+                <div class="featured-grid">
+                    <div class="featured-card"><div class="featured-card-img" style="background:linear-gradient(135deg,#dbeafe,#3b82f6);">&#x1F3E0;</div><div class="featured-card-body"><div class="featured-card-title">Bloxburg</div><div class="featured-card-desc">Build your dream house and live in the city.</div><div class="star-rating"><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span></div></div></div>
+                    <div class="featured-card"><div class="featured-card-img" style="background:linear-gradient(135deg,#fecaca,#ef4444);">&#x1F5E1;&#xFE0F;</div><div class="featured-card-body"><div class="featured-card-title">Murder Mystery 2</div><div class="featured-card-desc">Who is the killer? Find the clues and survive.</div><div class="star-rating"><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span></div></div></div>
+                    <div class="featured-card"><div class="featured-card-img" style="background:linear-gradient(135deg,#bbf7d0,#16a34a);">&#x1F331;</div><div class="featured-card-body"><div class="featured-card-title">Grow a Garden</div><div class="featured-card-desc">Plant, grow and sell in your own magical garden.</div><div class="star-rating"><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span></div></div></div>
+                    <div class="featured-card"><div class="featured-card-img" style="background:linear-gradient(135deg,#e9d5ff,#9333ea);">&#x1F3B5;</div><div class="featured-card-body"><div class="featured-card-title">Funky Friday</div><div class="featured-card-desc">Rhythm and music in this competitive dance game.</div><div class="star-rating"><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span><span>&#x2B50;</span></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MARKETPLACE PAGE ===== -->
+        <div class="page" id="page-marketplace">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-tabs">
+                        <button class="active" onclick="switchMarketTab(this,'marketplace')">Marketplace</button>
+                        <button onclick="switchMarketTab(this,'customize')">Customize</button>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button class="search-btn" onclick="toggleSearch()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <div class="robux-badge" onclick="openRobuxModal()">
+                        <span class="robux-icon">R</span>
+                        <span id="robuxDisplay2">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="marketplace-layout">
+                <div class="marketplace-items">
+                    <div class="category-tabs">
+                        <button class="active" onclick="filterCategory(this,'all')">All</button>
+                        <button onclick="filterCategory(this,'avatars')">Avatars</button>
+                        <button onclick="filterCategory(this,'body')">Body</button>
+                        <button onclick="filterCategory(this,'clothing')">Clothing</button>
+                        <button onclick="filterCategory(this,'accessories')">Accessories</button>
+                        <button onclick="filterCategory(this,'animations')">Animations</button>
+                    </div>
+                    <div class="items-grid" id="itemsGrid"></div>
+                </div>
+                <div class="avatar-preview" id="avatarPreview">
+                    <div class="avatar-robux-count">
+                        <span class="r-icon">R</span>
+                        <span id="robuxDisplay3">0</span>
+                    </div>
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <p>Select an avatar<br>to preview it</p>
+                    </div>
+                    <div class="preview-image" id="previewImage">
+                        <img id="previewImg" src="" alt="Avatar preview">
+                        <div class="preview-info">
+                            <div class="name" id="previewName"></div>
+                            <div class="creator" id="previewCreator"></div>
+                            <div class="price">
+                                <span class="r-icon">R</span>
+                                <span id="previewPrice"></span>
+                            </div>
+                        </div>
+                        <button class="buy-btn" onclick="buyItem()">Buy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TEAM PAGE ===== -->
+        <div class="page" id="page-team">
+            <div class="topbar"><div class="topbar-title">Team</div></div>
+            <div class="home-content" style="text-align:center;padding-top:60px;">
+                <div style="font-size:48px;margin-bottom:16px;">&#x1F465;</div>
+                <div class="section-title" style="margin-bottom:8px;">Your Team</div>
+                <p style="color:var(--text-secondary);font-size:14px;max-width:300px;margin:0 auto;">Invite friends to form your team and play experiences together.</p>
+                <button style="margin-top:20px;padding:10px 28px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Invite Friends</button>
+            </div>
+        </div>
+
+        <!-- ===== CLICKER PAGE ===== -->
+        <div class="page" id="page-clicker">
+            <div class="topbar">
+                <div class="topbar-title">Robux Clicker</div>
+                <div class="topbar-right">
+                    <div class="robux-badge">
+                        <span class="robux-icon">R</span>
+                        <span id="clickerRobuxDisplay">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="clicker-page active" id="clickerArea">
+                <div class="clicker-title">ROBUX CLICKER</div>
+                <div class="clicker-avatar" id="clickerBtn" onclick="clickRobux(event)">&#x1F380;</div>
+                <div class="clicker-username">RobloxQueen922</div>
+                <div class="clicker-count" id="clickCount">0</div>
+                <button class="clicker-withdraw-btn" onclick="withdrawRobux()">Withdraw</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH OVERLAY -->
+    <div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)toggleSearch()">
+        <div class="search-box">
+            <input type="text" placeholder="Search experiences, items..." id="globalSearch" oninput="handleSearch(this.value)">
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <!-- ROBUX PURCHASE MODAL -->
+    <div class="modal-overlay" id="robuxModal" onclick="if(event.target===this)closeRobuxModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeRobuxModal()">&#x2715;</button>
+            <div class="modal-title">Not Enough Robux</div>
+            <div class="modal-subtitle">Current balance: <span id="modalBalance">0</span></div>
+            <div class="modal-item-preview" id="modalItemPreview" style="display:none;">
+                <div class="item-thumb" id="modalItemThumb"></div>
+                <div class="item-details">
+                    <div class="name" id="modalItemName">Item Name</div>
+                    <div class="price">
+                        <span class="r-icon" style="width:14px;height:14px;background:var(--robux-yellow);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;">R</span>
+                        <span id="modalItemPrice">111</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-robux-row">
+                <div class="robux-amount">
+                    <span class="r-icon" style="width:20px;height:20px;background:var(--robux-yellow);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;">R</span>
+                    <span>240</span>
+                </div>
+                <div class="robux-price">$17,900.00</div>
+            </div>
+            <button class="modal-buy-btn" onclick="buyRobux()">Earn Robux in Clicker</button>
+            <div class="modal-detail-link" onclick="closeRobuxModal()">Details</div>
+        </div>
+    </div>
+
+    <!-- HIDDEN FILE INPUT -->
+    <input type="file" id="hiddenFileInput" accept="image/*" style="display:none">
+
+    <!-- DROP TOAST -->
+    <div class="drop-toast" id="dropToast">Image assigned successfully</div>
+
+
+    <script>
+        // ===== 12 AVATAR DATA =====
+        const marketItems = [
+            { id: 1,  name: "Elemental Crystal Golem", creator: "BodyShop",            price: 420, cat: "avatars",     ugc: true  },
+            { id: 2,  name: "Blocky LNX",             creator: "Y_Lightning Studios", price: 150, cat: "clothing",    ugc: true  },
+            { id: 3,  name: "Core Blocks Death Speaker", creator: "NexS Studio",      price: 350, cat: "avatars",     ugc: true  },
+            { id: 4,  name: "Ud'Zal",                 creator: "Shoes Archive",       price: 120, cat: "avatars",     ugc: true  },
+            { id: 5,  name: "Pumpkin Reaper",          creator: "NoveS UGC",           price: 500, cat: "accessories", ugc: true  },
+            { id: 6,  name: "Headless Horseman",       creator: "Welcome to Toyland",  price: 85,  cat: "avatars",     ugc: true  },
+            { id: 7,  name: "Gang O' Fries",           creator: "MemeVerse UGC",       price: 65,  cat: "accessories", ugc: true  },
+            { id: 8,  name: "Noob Attack-Mech Mobility", creator: "HatMaster",       price: 310, cat: "animations",  ugc: true  },
+            { id: 9,  name: "Roblox Zombie",          creator: "AnimStudio",          price: 95,  cat: "body",        ugc: true  },
+            { id: 10, name: "Rogue Space Assassin",    creator: "FrenchJoints",        price: 175, cat: "clothing",    ugc: true  },
+            { id: 11, name: "Knights of Redcliffe: Paladin", creator: "AvatarShop",   price: 280, cat: "avatars",     ugc: false },
+            { id: 12, name: "Junkbot",                creator: "MemeVerse UGC",       price: 200, cat: "avatars",     ugc: true  },
+        ];
+
+        let robuxBalance = 0;
+        let clickerCount = 0;
+        let selectedItemId = null;
+        let activeDropTarget = null;
+
+        // ===== IMAGE STORAGE (localStorage) =====
+        function getItemImage(id) {
+            return localStorage.getItem('avatar_img_' + id);
+        }
+
+        function setItemImage(id, dataUrl) {
+            try {
+                localStorage.setItem('avatar_img_' + id, dataUrl);
+            } catch (e) {
+                alert('Storage full! Could not save image ' + id + '. Try using smaller images.');
+            }
+        }
+
+        // ===== RENDER ITEMS =====
+        function renderItems(filter) {
+            const grid = document.getElementById('itemsGrid');
+            const filtered = filter === 'all' ? marketItems : marketItems.filter(i => i.cat === filter);
+            grid.innerHTML = filtered.map(item => {
+                const img = getItemImage(item.id);
+                return `
+                <div class="item-card ${selectedItemId === item.id ? 'selected' : ''}" onclick="selectItem(${item.id})" data-id="${item.id}">
+                    <div class="item-img" data-id="${item.id}">
+                        ${item.ugc ? '<span class="ugc-badge">UGC</span>' : ''}
+                        ${img ? `<img src="${img}" alt="${item.name}">` : ''}
+                        <div class="drop-zone ${img ? 'has-image' : ''}">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                            <span>Drop image</span>
+                        </div>
+                    </div>
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-creator">${item.creator}</div>
+                        <div class="item-price">
+                            <span class="r-icon">R</span>
+                            ${item.price}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Re-attach drag events
+            attachDragEvents();
+        }
+
+        // ===== DRAG & DROP =====
+        function attachDragEvents() {
+            document.querySelectorAll('.item-img[data-id]').forEach(el => {
+                el.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.classList.add('dragover');
+                });
+                el.addEventListener('dragleave', e => {
+                    el.classList.remove('dragover');
+                });
+                el.addEventListener('drop', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.classList.remove('dragover');
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        const id = parseInt(el.dataset.id);
+                        readAndStore(file, id);
+                    }
+                });
+                // Click to upload
+                el.addEventListener('dblclick', e => {
+                    e.stopPropagation();
+                    const id = parseInt(el.dataset.id);
+                    activeDropTarget = id;
+                    document.getElementById('hiddenFileInput').click();
+                });
+            });
+        }
+
+        document.getElementById('hiddenFileInput').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (file && activeDropTarget !== null) {
+                readAndStore(file, activeDropTarget);
+            }
+            e.target.value = '';
+            activeDropTarget = null;
+        });
+
+        function readAndStore(file, id) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                setItemImage(id, e.target.result);
+                renderItems(currentFilter);
+                // If this item is selected, update preview
+                if (selectedItemId === id) {
+                    showPreview(id);
+                }
+                showToast('Image assigned: ' + marketItems.find(i => i.id === id).name);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('dropToast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // ===== SELECT ITEM & PREVIEW =====
+        function selectItem(id) {
+            selectedItemId = id;
+            // Update selected state
+            document.querySelectorAll('.item-card').forEach(c => c.classList.remove('selected'));
+            const card = document.querySelector(`.item-card[data-id="${id}"]`);
+            if (card) card.classList.add('selected');
+            showPreview(id);
+        }
+
+        function showPreview(id) {
+            const item = marketItems.find(i => i.id === id);
+            const img = getItemImage(id);
+            const placeholder = document.getElementById('previewPlaceholder');
+            const previewEl = document.getElementById('previewImage');
+            const previewImg = document.getElementById('previewImg');
+
+            if (img) {
+                placeholder.style.display = 'none';
+                previewEl.classList.add('active');
+                previewImg.src = img;
+                // Force re-animation
+                previewImg.style.animation = 'none';
+                previewImg.offsetHeight; // trigger reflow
+                previewImg.style.animation = '';
+            } else {
+                placeholder.style.display = 'flex';
+                placeholder.innerHTML = `
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <p>Drag an image to the slot<br>for <strong>${item.name}</strong><br>or double-click to upload</p>
+                `;
+                previewEl.classList.remove('active');
+            }
+
+            document.getElementById('previewName').textContent = item.name;
+            document.getElementById('previewCreator').textContent = item.creator;
+            document.getElementById('previewPrice').textContent = item.price;
+        }
+
+        // ===== CATEGORY FILTER =====
+        let currentFilter = 'all';
+        function filterCategory(btn, cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.category-tabs button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderItems(cat);
+        }
+
+        // ===== PAGE NAVIGATION =====
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.sidebar-nav a').forEach(a => {
+                a.classList.toggle('active', a.dataset.page === page);
+            });
+        }
+
+        function switchMarketTab(btn, tab) {
+            document.querySelectorAll('.topbar-tabs button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ===== SEARCH =====
+        function toggleSearch() {
+            const overlay = document.getElementById('searchOverlay');
+            overlay.classList.toggle('active');
+            if (overlay.classList.contains('active')) {
+                setTimeout(() => document.getElementById('globalSearch').focus(), 100);
+            }
+        }
+
+        function handleSearch(q) {
+            const results = document.getElementById('searchResults');
+            if (!q.trim()) { results.innerHTML = ''; return; }
+            const ql = q.toLowerCase();
+            const matches = marketItems.filter(i =>
+                i.name.toLowerCase().includes(ql) || i.creator.toLowerCase().includes(ql)
+            ).slice(0, 6);
+            results.innerHTML = matches.map(item => `
+                <div class="search-result-item" onclick="toggleSearch(); showPage('marketplace'); setTimeout(()=>selectItem(${item.id}),100);">
+                    <span>${item.name}</span>
+                    <span style="color:var(--text-secondary);margin-left:auto;font-size:11px;">R$ ${item.price}</span>
+                </div>
+            `).join('') || '<div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:13px;">No results</div>';
+        }
+
+        // ===== BUY ITEM =====
+        function buyItem() {
+            if (!selectedItemId) return;
+            const item = marketItems.find(i => i.id === selectedItemId);
+            if (robuxBalance < item.price) {
+                // Not enough Robux — show modal
+                openRobuxModal();
+                return;
+            }
+            robuxBalance -= item.price;
+            updateRobuxDisplays();
+            showToast('Purchased: ' + item.name + '!');
+            const buyBtn = document.querySelector('.buy-btn');
+            buyBtn.textContent = 'Owned';
+            buyBtn.style.background = '#22c55e';
+            setTimeout(() => { buyBtn.textContent = 'Buy'; buyBtn.style.background = ''; }, 2000);
+        }
+
+        // ===== ROBUX MODAL (not enough balance) =====
+        function openRobuxModal() {
+            const modal = document.getElementById('robuxModal');
+            const preview = document.getElementById('modalItemPreview');
+            if (selectedItemId) {
+                const item = marketItems.find(i => i.id === selectedItemId);
+                const img = getItemImage(selectedItemId);
+                preview.style.display = 'flex';
+                const thumb = document.getElementById('modalItemThumb');
+                thumb.innerHTML = img ? `<img src="${img}" style="width:100%;height:100%;object-fit:contain;">` : '';
+                document.getElementById('modalItemName').textContent = item.name;
+                document.getElementById('modalItemPrice').textContent = item.price;
+            } else {
+                preview.style.display = 'none';
+            }
+            document.getElementById('modalBalance').textContent = robuxBalance.toLocaleString();
+            modal.classList.add('active');
+        }
+
+        function closeRobuxModal() {
+            document.getElementById('robuxModal').classList.remove('active');
+        }
+
+        function buyRobux() {
+            closeRobuxModal();
+            showPage('clicker');
+        }
+
+        function updateRobuxDisplays() {
+            document.getElementById('robuxDisplay').textContent = robuxBalance.toLocaleString();
+            document.getElementById('robuxDisplay2').textContent = robuxBalance.toLocaleString();
+            document.getElementById('robuxDisplay3').textContent = robuxBalance >= 1000 ? Math.floor(robuxBalance / 1000) + 'k' : robuxBalance;
+        }
+
+        // ===== CLICKER =====
+        function clickRobux(e) {
+            clickerCount++;
+            document.getElementById('clickCount').textContent = clickerCount.toLocaleString();
+            document.getElementById('clickerRobuxDisplay').textContent = clickerCount.toLocaleString();
+            const burst = document.createElement('div');
+            burst.className = 'click-burst';
+            burst.textContent = '+1';
+            burst.style.left = (e.clientX - 10) + 'px';
+            burst.style.top = (e.clientY - 10) + 'px';
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 600);
+        }
+
+        function withdrawRobux() {
+            if (clickerCount === 0) return;
+            robuxBalance += clickerCount;
+            clickerCount = 0;
+            document.getElementById('clickCount').textContent = '0';
+            document.getElementById('clickerRobuxDisplay').textContent = '0';
+            updateRobuxDisplays();
+            const btn = document.querySelector('.clicker-withdraw-btn');
+            btn.textContent = 'Withdrawn!';
+            btn.style.background = '#16a34a';
+            setTimeout(() => { btn.textContent = 'Withdraw'; btn.style.background = ''; }, 1500);
+        }
+
+        // ===== KEYBOARD =====
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                document.getElementById('searchOverlay').classList.remove('active');
+                closeRobuxModal();
+            }
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                toggleSearch();
+            }
+        });
+
+        // ===== INIT =====
+        renderItems('all');
+
+    </script>
+</body>
+</html>
